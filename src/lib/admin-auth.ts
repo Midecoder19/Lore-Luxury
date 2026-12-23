@@ -1,6 +1,4 @@
 import { cookies } from "next/headers";
-import dbConnect from "@/lib/mongodb";
-import { Admin } from "@/models";
 import { verifyToken } from "@/lib/auth";
 
 export async function getAdminSession() {
@@ -27,14 +25,5 @@ export async function verifyAdminAuth() {
     return { authenticated: false };
   }
 
-  await dbConnect();
-  const admin = await Admin.findById(payload.id)
-    .select("_id role isActive")
-    .lean();
-
-  if (!admin || !admin.isActive || admin.role !== "admin") {
-    return { authenticated: false };
-  }
-
-  return { authenticated: true, token, admin };
+  return { authenticated: true, token, admin: { _id: payload.id, role: payload.role, isActive: true } };
 }

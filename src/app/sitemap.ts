@@ -1,6 +1,4 @@
 import { MetadataRoute } from "next";
-import dbConnect from "@/lib/mongodb";
-import { Product } from "@/models";
 
 export const dynamic = "force-dynamic";
 
@@ -48,23 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
   ];
-
-  try {
-    await dbConnect();
-    const products = await Product.find({ isPublished: true })
-      .select("slug updatedAt")
-      .lean();
-    entries.push(
-      ...products.map((product) => ({
-        url: `${baseUrl}/shop/${product.slug}`,
-        lastModified: product.updatedAt,
-        changeFrequency: "weekly" as const,
-        priority: 0.8,
-      }))
-    );
-  } catch {
-    // Static routes remain available when the database is temporarily unavailable.
-  }
 
   return entries;
 }
